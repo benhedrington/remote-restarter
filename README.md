@@ -32,7 +32,7 @@ The ready-made APK is `remote-restarter.apk` in this repo. No computer needed:
 
 1. On the TV, install **Downloader** from the Play Store.
 2. In Downloader, enter this address and download:
-   `https://raw.githubusercontent.com/OWNER/REPO/main/remote-restarter.apk`
+   `https://raw.githubusercontent.com/benhedrington/remote-restarter/main/remote-restarter.apk`
 3. When Android asks, allow Downloader to install unknown apps (this applies to Downloader only), then install.
 4. Open **Remote Restarter** from your apps row and press **Allow** on the Bluetooth permission prompt.
 
