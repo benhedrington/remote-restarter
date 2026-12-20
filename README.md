@@ -1,0 +1,89 @@
+# Remote Restarter
+
+A small Android TV app that restarts the Bluetooth stack when a paired remote has dropped and not come back.
+It was written for an onn 4K Plus (Google TV 14, Realtek Bluetooth) whose remote kept falling off and stayed
+off until Bluetooth was toggled by hand. It needs no internet access, has no dependencies, and asks for one
+permission, `BLUETOOTH_CONNECT`.
+
+It restarts the symptom. It does not find out why the remote's link drops.
+
+## How it works
+
+1. A paired Bluetooth link drops (`ACL_DISCONNECTED`), or the TV boots: the app schedules one check 3 minutes
+   later. A burst of drops makes one check.
+2. At the check it looks for an input device whose name contains a paired device's name (paired "Onn-Remote",
+   input device "Onn-Remote Keyboard"). If one is there, it does nothing.
+3. If none is, and it has not restarted Bluetooth in the last 30 minutes, it calls `BluetoothAdapter.disable()`,
+   waits for the adapter to be off, calls `enable()`, and a minute later logs whether a remote came back.
+
+It does nothing when Bluetooth was switched off by the user, when nothing is paired, or when it lacks the
+permission. A remote that is only asleep also looks disconnected, hence the 30 minute limit.
+
+The app has one screen: status, a "Restart Bluetooth now" button, and the log, newest first. It is automatic, so
+you do not need to open it.
+
+## Build
+
+Needs JDK 17 and the Android SDK (platform `android-34`, build-tools `34.0.0`). No Gradle.
+
+```
+export JAVA_HOME=/path/to/jdk17 ANDROID_HOME=/path/to/android-sdk    # or edit the defaults at the top of build.sh
+./build.sh                                                           # writes build/remote-restarter.apk
+```
+
+The first build creates a signing key at `~/.local/share/remoterestarter/debug.keystore` (override with
+`KEYSTORE=`). Keep it: an APK signed with a different key cannot update an installed copy, and you would have to
+uninstall first.
+
+## Install
+
+```
+adb install -r build/remote-restarter.apk
+adb shell pm grant app.remoterestarter android.permission.BLUETOOTH_CONNECT   # or accept the prompt when it opens
+adb shell am start -n app.remoterestarter/.MainActivity                       # once: a never-started app gets no broadcasts
+```
+
+After that ADB can be turned off. The app starts itself at boot. Remove it with
+`adb uninstall app.remoterestarter`.
+
+Installing an update cancels the app's pending check. Open the app once afterwards to arm it again.
+
+## The log
+
+Every drop, check, restart and the result a minute later is logged with a timestamp. Read it on the TV's status
+screen, or:
+
+```
+adb pull /sdcard/Android/data/app.remoterestarter/files/restarter.log
+```
+
+The file keeps its newest 300 lines when it passes 64 KB. A good automatic run looks like: "a Bluetooth link
+dropped", then 3 minutes later "check: no remote connected, restarting Bluetooth", then "on again", then "after
+restart: remote connected = true".
+
+## Why it targets SDK 32
+
+From Android 13, `BluetoothAdapter.enable()` and `disable()` always fail for apps that target API 33 or newer
+([API reference](https://developer.android.com/reference/android/bluetooth/BluetoothAdapter)). Apps that target
+API 32 or lower can still call them with `BLUETOOTH_CONNECT` granted. It works on Android 14 this way. A later
+Android could drop that exemption.
+
+## Troubleshooting
+
+- **Log says "disable() refused" or "no BLUETOOTH_CONNECT permission":** grant the permission with the `pm grant`
+  line above.
+- **Nothing is ever logged:** open the app once. An app that has never been started receives no broadcasts.
+- **The remote drops and the log shows no "link dropped" line:** your box may not deliver `ACL_DISCONNECTED` to a
+  background app. Open an issue with the box model and Android version.
+
+## Tested on, and limits
+
+- One onn 4K Plus on Android 14 with two remotes (the stock onn remote and a Chromecast-style one). Not tried on
+  other boxes, and not on Fire TV.
+- If the only devices paired are headphones or a soundbar, there is no remote input device, so the app sees "no
+  remote" and will restart Bluetooth every 30 minutes, which briefly drops the audio. Unpair them or do not
+  install the app on a box like that.
+
+## Licence
+
+MIT. See `LICENSE`.
