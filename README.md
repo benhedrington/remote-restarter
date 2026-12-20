@@ -1,11 +1,15 @@
 # Remote Restarter
 
-A small Android TV app that restarts the Bluetooth stack when a paired remote has dropped and not come back.
-It was written for an onn 4K Plus (Google TV 14, Realtek Bluetooth) whose remote kept falling off and stayed
-off until Bluetooth was toggled by hand. It needs no internet access, has no dependencies, and asks for one
-permission, `BLUETOOTH_CONNECT`.
+**Is your Google TV or onn remote randomly disconnecting? Does it flash a red light and stop working until you
+unplug the box?** This is a small app that fixes that without the unplugging. When a paired remote drops and
+doesn't come back, it restarts the TV's Bluetooth for you and brings the remote back. I built it for my own onn 4K
+Plus, whose remote kept doing exactly this.
 
-It restarts the symptom. It does not find out why the remote's link drops.
+It needs no internet access, has no dependencies, and asks for one permission, `BLUETOOTH_CONNECT`. It restarts
+the symptom. It does not find out why the remote's link drops.
+
+Works on Google TV and Android TV boxes whose Bluetooth restart is allowed (see "Why it targets SDK 32"). Tested
+on one onn 4K Plus so far.
 
 ## How it works
 
