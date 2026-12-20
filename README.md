@@ -26,7 +26,31 @@ permission. A remote that is only asleep also looks disconnected, hence the 30 m
 The app has one screen: status, a "Restart Bluetooth now" button, and the log, newest first. It is automatic, so
 you do not need to open it.
 
-## Build
+## Install
+
+The ready-made APK is `remote-restarter.apk` in this repo. No computer needed:
+
+1. On the TV, install **Downloader** from the Play Store.
+2. In Downloader, enter this address and download:
+   `https://raw.githubusercontent.com/OWNER/REPO/main/remote-restarter.apk`
+3. When Android asks, allow Downloader to install unknown apps (this applies to Downloader only), then install.
+4. Open **Remote Restarter** from your apps row and press **Allow** on the Bluetooth permission prompt.
+
+Open it once: an app that has never been started receives no Bluetooth events. After that it runs by itself,
+starts at boot, and you never need to open it again except to read the log.
+
+With a computer and ADB instead:
+
+```
+adb install -r remote-restarter.apk
+adb shell pm grant app.remoterestarter android.permission.BLUETOOTH_CONNECT   # skips the on-screen prompt
+adb shell am start -n app.remoterestarter/.MainActivity
+```
+
+Remove it with `adb uninstall app.remoterestarter`, or from the TV's Settings > Apps. Installing an update cancels
+the app's pending check, so open the app once afterwards.
+
+## Build it yourself
 
 Needs JDK 17 and the Android SDK (platform `android-34`, build-tools `34.0.0`). No Gradle.
 
@@ -36,21 +60,7 @@ export JAVA_HOME=/path/to/jdk17 ANDROID_HOME=/path/to/android-sdk    # or edit t
 ```
 
 The first build creates a signing key at `~/.local/share/remoterestarter/debug.keystore` (override with
-`KEYSTORE=`). Keep it: an APK signed with a different key cannot update an installed copy, and you would have to
-uninstall first.
-
-## Install
-
-```
-adb install -r build/remote-restarter.apk
-adb shell pm grant app.remoterestarter android.permission.BLUETOOTH_CONNECT   # or accept the prompt when it opens
-adb shell am start -n app.remoterestarter/.MainActivity                       # once: a never-started app gets no broadcasts
-```
-
-After that ADB can be turned off. The app starts itself at boot. Remove it with
-`adb uninstall app.remoterestarter`.
-
-Installing an update cancels the app's pending check. Open the app once afterwards to arm it again.
+`KEYSTORE=`). An APK signed with a different key cannot update an installed copy, so uninstall first if you switch.
 
 ## The log
 
